@@ -73,6 +73,15 @@ module platform() {
     at(esc_c) translate([0,0,-1.0]) gear(esc_m, esc_n, 5.5, 0.03);
 }
 
+// The minutes detent has no upper boss: lever 1 sweeps over it when setting backwards.
+// [pivot, lower boss top, upper boss bottom, upper boss radius, pin enters upper boss]
+piv_bosses = [
+    [pol(lev_r,l1_az), z_gear(z_m)-0.05, z_cam(z_s)+lt+0.05, 1.9, true],
+    [pol(lev_r,l2_az), z_cam(z_h)-0.05,  z_cam(z_m)+lt+0.05, 1.9, true],
+    [feel_piv,         z_gate(z_h)-0.15, z_gate(z_s)+lt+0.15, 1.9, true],
+    [_rot2(jump_piv,jm_az),   z_gear(z_m)-0.05, z_gear(z_m)+lt+0.05, 0, false],
+    [_rot2(jump_piv_h,jh_az), z_cam(z_h)-0.05,  z_cam(z_h)+lt+0.05, 1.2, false]];
+saddle_y = 23.45;
 pillars = [for (a=[38, 118, 198, 236, 296, 340]) pol(32.4, a)];
 module _pillar_holes(d) for (p=pillars) at(p) translate([0,0,-50]) cylinder(d=d, h=100, $fn=24);
 module mid_plate() difference() {
@@ -80,7 +89,11 @@ module mid_plate() difference() {
         translate([0,0,-mplate_t]) cylinder(r=move_r, h=mplate_t, $fn=180);
         for (p=pillars) at(p) translate([0,0,-0.01]) cylinder(d=4.0, h=z_dplate, $fn=32);
         for (s=[-1,1]) translate([s*6.2-0.8, crank_y-2, -0.01]) cube([1.6, 4, crank_z+1.8]);
+        for (v=piv_bosses) if (v[1] > 0.3) at(v[0]) translate([0,0,-0.01]) cylinder(r=1.9, h=v[1]+0.01, $fn=40);
+        spring_posts();
     }
+    spring_holes();
+    for (s=[-1,1]) translate([s*5.4, saddle_y, -mplate_t-1]) cylinder(d=1.3, h=mplate_t+0.4, $fn=24);
     _pillar_holes(1.6);                                       // M2 tapping
     translate([0,0,-1.6]) cylinder(d=post_d, h=5, $fn=32);
     for (q=[pol(lev_r,l1_az), pol(lev_r,l2_az), feel_piv, _rot2(jump_piv,jm_az), _rot2(jump_piv_h,jh_az)])
@@ -102,7 +115,11 @@ module mid_plate() difference() {
 function _rot2(p, a) = [p[0]*cos(a)-p[1]*sin(a), p[0]*sin(a)+p[1]*cos(a)];
 
 module dial_plate() difference() {
-    translate([0,0,z_dplate]) cylinder(r=move_r, h=dplate_t, $fn=180);
+    union() {
+        translate([0,0,z_dplate]) cylinder(r=move_r, h=dplate_t, $fn=180);
+        for (v=piv_bosses) if (v[3] > 0) at(v[0]) translate([0,0,v[2]]) cylinder(r=v[3], h=z_dplate-v[2]+0.01, $fn=40);
+    }
+    for (v=piv_bosses) if (v[4]) at(v[0]) translate([0,0,0]) cylinder(d=pin_d+0.1, h=z_dplate+0.4, $fn=32);
     for (p=pillars) at(p) translate([0,0,z_dplate-1]) { cylinder(d=2.2, h=9, $fn=24);
         translate([0,0,1.6]) cylinder(d=4.0, h=9, $fn=32); }
     translate([0,0,z_dplate-1]) cylinder(r=s_tube_r+clr_run, h=9, $fn=72);
@@ -127,7 +144,31 @@ case_ir = case_od/2 - case_wall;
 z_cb = z_back - 0.2;                       // case back seat
 z_ct = z_crystal;
 module _neck() translate([0,0,z_stem]) rotate([-90,0,0]) cylinder(r=5.2, h=43.2, $fn=64);
-module case_band() difference() {
+// The movement goes in from the back with the stem already fitted, so the lower
+// half of the pendant is a separate cap, held by the two detent wires and the case back.
+module _slot(g) translate([-4+g, 30, -60]) cube([8-2*g, 30, 60+z_stem-g]);
+module case_band() difference() { _band(); _slot(0); }
+module neck_cap() intersection() { _band(); _slot(0.05); }
+// cradle under the long stem pinion; glued into the mid plate after the stem is in
+module stem_saddle() difference() {
+    union() {
+        for (s=[-1,1]) translate([s*5.4, saddle_y, 0]) {
+            translate([-0.7, -0.9, z_stem-4.9]) cube([1.4, 1.8, -z_stem+4.9-mplate_t-0.02]);
+            translate([0,0,-mplate_t-0.1]) cylinder(d=1.2, h=1.3, $fn=24); }
+        translate([-6.1, saddle_y-0.9, z_stem-4.9]) cube([12.2, 1.8, 2.6]);
+    }
+    translate([0, saddle_y-2, z_stem]) rotate([-90,0,0]) cylinder(r=stem_set_n*set_m/2+set_m+clr_run, h=4, $fn=72);
+}
+// glued on the minutes detent pin, under the sweep of lever 1
+module washer() at(_rot2(jump_piv,jm_az)) translate([0,0,z_gear(z_m)+lt]) difference() {
+    cylinder(r=1.6, h=0.3, $fn=40); translate([0,0,-1]) cylinder(d=pin_d+0.05, h=3, $fn=32);
+}
+// glued to the end of the winding wheel pin
+module pin_cap() at([0,wind_y]) difference() {
+    translate([0,0,-6.5]) cylinder(r=1.4, h=1.3, $fn=40);
+    translate([0,0,-7]) cylinder(d=pin_d+0.05, h=5, $fn=32);
+}
+module _band() difference() {
     union() {
         translate([0,0,z_cb]) cylinder(d=case_od, h=z_ct-z_cb, $fn=240);
         difference() { _neck(); translate([0,0,z_stem]) sphere(r=36, $fn=60); }
@@ -167,11 +208,32 @@ module bow() translate([0,40.2,z_stem]) {
         translate([s*6.6,0,0]) rotate([0,90,0]) cylinder(d=1.4, h=2.6, center=true, $fn=20); }
 }
 module _pointer() translate([0, case_ir-2.6, z_dh+dial_t-0.4]) linear_extrude(0.6) polygon([[-1.6,2.4],[1.6,2.4],[0,-0.6]]);
+// ---- springs, clamped in posts on the mid plate; shape is a loaded cantilever ----
+function _u(v) = v/norm(v);
+function _perp(v) = [-v[1], v[0]];
+// direction of the relaxed wire: past the contact, towards the dial centre
+function _free(s) = let(v=s[1]-s[0], w=_perp(_u(v)), g=(w*s[1] > 0 ? 1 : -1)) _u(v - w*g*s[3]);
+function _wire(s, c, n=12) = let(u=_free(s), w=_perp(u), a=s[0]+u*post_r, L=(c-a)*u, d=(c-a)*w)
+    concat([s[0]], [for (i=[0:n]) let(x=i/n) a + u*L*x + w*d*(3*x*x-x*x*x)/2]);
+module spring_posts() for (s=springs) at(s[0]) translate([0,0,-0.01]) cylinder(r=post_r, h=s[2]+0.9, $fn=32);
+module spring_holes() for (s=springs) translate([each s[0], s[2]]) rotate([0,0,atan2(_free(s)[1],_free(s)[0])])
+    rotate([0,90,0]) cylinder(d=wire_d+0.1, h=8, center=true, $fn=16);
+function _about(p, c, a) = c + _rot2(p-c, a);
+// ts, tm: turn of the seconds and minutes wheels; drop: gate open
+module wires(ts, tm, drop) {
+    for (i=[0:4]) let(s=springs[i],
+        c = i==0 ? _about(s[1], pol(lev_r,l1_az), lev_turn(ts)) : i==1 ? _about(s[1], pol(lev_r,l2_az), lev_turn(tm))
+          : i==4 ? _about(s[1], feel_piv, feel_turn(drop)) : s[1], p=_wire(s, c))
+        translate([0,0,s[2]-wire_d/2]) linear_extrude(wire_d) for (k=[0:len(p)-2])
+            hull() for (q=[p[k],p[k+1]]) translate(q) circle(d=wire_d, $fn=8);
+    place_lever(1, ts) pawl_spring(1);
+    place_lever(2, tm) pawl_spring(2);
+}
 module steel() color("silver") {
     _pin(-1.6, z_dh+0.4, post_d);
     for (q=[pol(lev_r,l1_az), pol(lev_r,l2_az), feel_piv])
         at(q) _pin(-1.5, z_g-0.3);
-    at(_rot2(jump_piv,jm_az)) _pin(-1.5, z_gear(z_m)+lt);
+    at(_rot2(jump_piv,jm_az)) _pin(-1.5, z_gear(z_m)+lt+0.3);
     at(_rot2(jump_piv_h,jh_az)) _pin(-1.5, z_cam(z_h)+lt-0.15);
     at([0,wind_y]) _pin(-6.5,-0.7);
     for (c=[a2_c, a3_c]) at(c) _pin(arbor_bot, -0.65);

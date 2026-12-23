@@ -54,6 +54,9 @@ module count_wheel(which) {
                 else rotate(laz + az_peak + snail_lag) snail2d();
             translate([0,0,z]) cylinder(r=ro, h=zd-z, $fn=72);
             translate([0,0,zd]) linear_extrude(dial_t) dial_seat(ro);
+            // shoulders that carry the wheel above and keep the layers apart
+            translate([0,0,z_gear(z)+lt-0.01]) cylinder(r=ro+1.1, h=lgap-0.05, $fn=72);
+            if (which=="h") translate([0,0,0.05]) cylinder(r=3.2, h=z-0.04, $fn=72);
         }
         translate([0,0,z-1]) cylinder(r=ri, h=40, $fn=72);
     }
@@ -107,6 +110,8 @@ module lever(k) {                                 // k=1: S->M, k=2: M->H
         }
         translate([0,0,-5]) cylinder(d=pin_d+2*clr_run, h=30, $fn=32);
         translate([each pawl_piv(k), zp-1]) cylinder(d=pawl_pin, h=3, $fn=20);
+        let(a=pawl_wire(k)[0], b=pawl_wire(k)[1]) translate([each a, zp+0.63])
+            rotate([0,0,_ang2(b-a)]) rotate([0,90,0]) cylinder(d=wire_d+0.08, h=12, center=true, $fn=16);
     }
 }
 // pawl sits on top of its lever arm; the tip drops through the full gear layer
@@ -122,6 +127,14 @@ module pawl(k) {
         translate(pawl_piv(k)) circle(d=pawl_pin+0.1, $fn=20);
     }
 }
+// pawl spring: a straight wire through the lever hub, bearing on the pawl's outer face
+function _ang2(v) = atan2(v[1], v[0]);
+function pawl_wire(k) = let(a=pawl_piv(k), e=pawl_tip(k)+[1.6,1.6], u=(e-a)/norm(e-a), n=[-u[1],u[0]],
+        c=a + 0.75*(e-a) + n*(0.475+wire_d/2+0.07), D=norm(c), r=1.37,
+        t=_ang2(c) - acos(r/D)) [pol(r, t), c];
+module pawl_spring(k) let(w=pawl_wire(k), zp = k==1 ? z_gear(z_m) : z_cam(z_h), v=w[1]-w[0])
+    translate([each w[0], zp+0.63]) rotate([0,0,_ang2(v)]) translate([-1.2,0,0]) rotate([0,90,0])
+        cylinder(d=wire_d, h=norm(v)+1.2, $fn=12);
 module place_lever(k, th) rotate(k==1 ? l1_az : l2_az) translate([lev_r,0,0])
     rotate(lev_turn(th)) children();
 

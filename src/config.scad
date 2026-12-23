@@ -111,6 +111,18 @@ function th_s(s) = 6*s;
 function th_m(m) = 6*m;
 function th_h(h) = 30*h;
 
+// ---- springs: 0.2 mm music wire ----
+wire_d = 0.2;
+post_r = 1.3;                               // spring posts; the wire is free beyond this
+// [anchor xy, contact xy with the lever dropped, z, preload deflection]
+// order: lever 1, lever 2, minutes detent, hours detent, zero gate
+springs = [
+    [[-28.08,   7.48], [-18.26,  -1.78], z_cam(z_s)+lt/2,  4.0],
+    [[  8.60, -15.39], [ -3.30, -16.92], z_cam(z_m)+lt/2,  5.0],
+    [[-18.55,  -1.94], [-16.39,  -9.65], z_gear(z_m)+lt/2, 0.7],
+    [[ 14.68,  -3.07], [  4.07,  -5.96], z_cam(z_h)+lt/2,  2.5],
+    [[ 13.54, -16.66], [ 18.10,  -5.56], z_m+0.4,          1.5]];
+
 // ---- shared pivot positions ----
 feel_piv = pol(22, 8);                      // zero-gate lever
 jump_piv = pol(20.5, 24);                   // minutes detent, relative to jm_az

@@ -1,7 +1,7 @@
 // Pocket-watch kitchen timer. OpenSCAD 2021.01 or newer.
 // Customizer: choose a part, a crown position and a dial reading.
 /* [What to show] */
-part = "assembly"; // [assembly, movement, counter, crown, all_train, mid_plate, dial_plate, back_plate, wheel_s, wheel_m, wheel_h, dial_s, dial_m, dial_h, lever1, lever2, pawl1, pawl2, jumper_m, jumper_h, feeler, stem, knob, arbor_set, slide_gear, winding_wheel, bell_crank, barrel, barrel_lid, barrel_arbor, arbor2, arbor3, arbor4, centre_wheel, escape_arbor, platform, steel, case_band, bezel, case_back, crystal, button, bow]
+part = "assembly"; // [assembly, movement, counter, crown, all_train, mid_plate, dial_plate, back_plate, wheel_s, wheel_m, wheel_h, dial_s, dial_m, dial_h, lever1, lever2, pawl1, pawl2, jumper_m, jumper_h, feeler, stem, knob, arbor_set, slide_gear, winding_wheel, bell_crank, barrel, barrel_lid, barrel_arbor, arbor2, arbor3, arbor4, centre_wheel, escape_arbor, platform, steel, springs, case_band, neck_cap, stem_saddle, pin_cap, washer, bezel, case_back, crystal, button, bow]
 print_pose = false;
 /* [State] */
 crown = 1; // [1:Wind and run, 2:Seconds, 3:Minutes, 4:Hours]
@@ -46,10 +46,15 @@ module p(n) {
     if (n=="escape_arbor") escape_arbor();
     if (n=="platform") platform();
     if (n=="steel") steel();
+    if (n=="springs") wires(th_s(seconds), th_m(minutes), tripped);
     if (n=="mid_plate") mid_plate();
     if (n=="dial_plate") dial_plate();
     if (n=="back_plate") back_plate();
     if (n=="case_band") case_band();
+    if (n=="neck_cap") neck_cap();
+    if (n=="stem_saddle") stem_saddle();
+    if (n=="pin_cap") pin_cap();
+    if (n=="washer") washer();
     if (n=="bezel") bezel();
     if (n=="case_back") case_back();
     if (n=="crystal") crystal();
@@ -60,13 +65,13 @@ module dial_face(w) dial(w);
 module show(list) for (e=list) color(e[1], len(e)>2 ? e[2] : 1) p(e[0]);
 
 g_counter = [["wheel_h","seagreen"],["wheel_m","steelblue"],["wheel_s","indianred"],["lever1","orange"],["lever2","gold"],
-    ["pawl1","black"],["pawl2","black"],["jumper_m","plum"],["jumper_h","violet"],["feeler","white"]];
-g_crown = [["stem","silver"],["knob","goldenrod"],["arbor_set","slategray"],["slide_gear","orangered"],["winding_wheel","olive"],["bell_crank","tomato"]];
+    ["pawl1","black"],["pawl2","black"],["jumper_m","plum"],["jumper_h","violet"],["feeler","white"],["springs","black"],["washer","dimgray"]];
+g_crown = [["stem","silver"],["knob","goldenrod"],["arbor_set","slategray"],["slide_gear","orangered"],["winding_wheel","olive"],["stem_saddle","dimgray"],["pin_cap","dimgray"],["bell_crank","tomato"]];
 g_train = [["barrel","goldenrod"],["barrel_lid","khaki"],["barrel_arbor","gray"],["arbor2","peru"],["arbor3","tan"],["arbor4","sandybrown"],
     ["centre_wheel","turquoise"],["escape_arbor","salmon"],["platform","lightsteelblue"],["steel","silver"]];
 g_dials = [["dial_s","ivory"],["dial_m","wheat"],["dial_h","burlywood"]];
 g_plates = [["mid_plate","gray",0.5],["back_plate","gray",0.5]];
-g_case = [["case_band","darkgoldenrod"],["bezel","goldenrod"],["case_back","goldenrod"],["button","firebrick"],["bow","goldenrod"]];
+g_case = [["neck_cap","darkgoldenrod"],["case_band","darkgoldenrod"],["bezel","goldenrod"],["case_back","goldenrod"],["button","firebrick"],["bow","goldenrod"]];
 
 if (print_pose) p(part);
 else if (part=="assembly") { show(g_dials); show(g_case); show([["knob","goldenrod"],["stem","silver"]]); }

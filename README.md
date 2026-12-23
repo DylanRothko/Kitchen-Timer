@@ -13,6 +13,7 @@ OpenSCAD 2021.01 or newer. Designed for resin printing (Formlabs Form Studio 1, 
 | 3rd click | sets hours |
 
 Set seconds first, then minutes, then hours. Turning a dial down past 0 borrows one from the next dial; the order corrects that.
+Turning seconds or minutes up past 59 is blocked: do not force it.
 
 ## How it works
 
@@ -32,6 +33,7 @@ Set seconds first, then minutes, then hours. Turning a dial down past 0 borrows 
 - `export.sh [part ...]`: writes STL files to `build/`, in assembled position (orient them in PreForm)
 - `tests/check.py`: collision, meshing, borrow and zero-gate checks (`pip install trimesh manifold3d shapely scipy networkx rtree`)
 - `docs/BOM.md`: bought parts
+- `docs/HAND_TEST.md`: first test print, no mainspring or escapement needed
 
 ## Status
 
@@ -39,8 +41,9 @@ Checked in software only. Nothing has been printed yet.
 
 | Area | State |
 |---|---|
-| Counter, zero gate, crown selector | modelled and checked; ready for a hand-turned test print |
+| Counter, zero gate, crown selector | modelled with springs and supports, and checked; ready for the hand test |
 | Going train, barrel | modelled, meshing and space checked; tooth strength and creep not tested |
+| **Winding gears** | **too weak in resin**: about 130 to 230 MPa at the crown pinion with the listed mainspring. Needs a redesign (metal pinion, more reduction or a weaker spring) before a mainspring goes in |
 | Escapement | envelope and pinion from published CP136 figures; mounting holes and balance height need the real part |
 | Case, bezel, back, bow, button | first version; the button reaches the gate lever but has no return spring yet |
-| **Not designed yet** | alarm (spring, hammer, bell), stopping the balance when the crown is out, winding click, lever spring anchors, mainspring hooks |
+| **Not designed yet** | alarm (spring, hammer, bell), stopping the balance when the crown is out, winding click, mainspring hooks |
